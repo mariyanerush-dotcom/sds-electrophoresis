@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDS-ПААГ электрофорез</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;800&display=swap">
+<style>
+/*
+VOICE: спокойная лабораторная карточка у стола, точная и дружелюбная
+IDEA: окрашенный Кумасси гель — дорожки, маркер, фронт бромфенолового синего
+PICTURE: живой гель, где полосы ваших белков встают на место при вводе массы
+COLOUR and TYPE: белый, синий Кумасси #2340a8, акцент маркера #d6336c; Golos Text
+LAYOUT: калькулятор и гель наверху, ниже протокол, растворы и справочник
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1230);--ink:light-dark(#141a33,#e9edfb);--mute:light-dark(#5a6283,#a9b1d3);
+--blue:light-dark(#2340a8,#7d97ff);--blueBand:light-dark(#2340a8,#2340a8);--acc:light-dark(#d6336c,#ff6b9a);
+--line:light-dark(#dfe3ef,#28305a);--card:light-dark(#f6f7fb,#131a3d);--gel:light-dark(#dbe5f6,#c9d7f2);
+--warn:light-dark(#9a4b00,#ffb86b);--warnbg:light-dark(#fff3e2,#3a2a12);--ok:light-dark(#11775a,#5fd3a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:26px 0 8px;font-weight:600}
+p{margin:0 0 10px;max-width:72ch}
+.lead{color:var(--mute);margin-bottom:0}
+header.band{background:var(--blue);color:#fff;padding-bottom:22px}
+header .lead{color:#dbe3ff}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--card)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:14px;padding:18px}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-weight:600}
+.btn.ghost{background:transparent;color:var(--blue)}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.9fr) minmax(0,.8fr) 44px;gap:8px;align-items:end;margin-bottom:10px}
+.row .x{min-height:44px;border:0;background:transparent;color:var(--mute);font-size:22px;border-radius:10px}
+.row .x:hover{background:var(--line)}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-bottom:12px;border-bottom:1px solid var(--line)}.row .nm{grid-column:1/-1}.row .x{grid-column:2;justify-self:end;width:44px}}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.res{margin-top:18px}
+.rcard{border-left:4px solid var(--blue);background:var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.rcard h4{margin:0 0 6px;font-size:17px}
+.mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.mix div{background:var(--card);border-radius:8px;padding:8px 10px}
+.mix b{display:block;font-size:22px;white-space:nowrap}
+.mix span{font-size:13px;color:var(--mute)}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:15px;margin-top:6px}
+.big{font-size:clamp(40px,6vw,60px);font-weight:800;line-height:1;color:var(--blue)}
+.reco{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.fig{position:relative;min-height:420px;border-radius:14px;background:var(--card)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.small{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+ol.steps{padding-left:22px;max-width:78ch}ol.steps li{margin-bottom:8px}
+ul{max-width:76ch}
+.t{border:0;background:none;padding:0;color:var(--blue);font:inherit;font-weight:600;text-decoration:underline dotted 2px;text-underline-offset:3px;cursor:help}
+.t:hover{color:var(--acc)}
+.note{background:var(--card);border-radius:12px;padding:12px 16px;margin:12px 0;max-width:78ch}
+#pop{position:fixed;z-index:20;max-width:380px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(10,20,60,.25);padding:16px 18px 14px;display:none}
+#pop h5{margin:0 0 6px;font-size:18px;color:var(--blue)}
+#pop p{font-size:15px;margin:0 0 8px}
+#pop .role{font-size:13px;color:var(--mute);margin-bottom:8px}
+#pop .cl{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;color:var(--mute);font-size:22px;border-radius:10px}
+@media(max-width:600px){#pop{left:8px!important;right:8px;bottom:8px;top:auto!important;max-width:none}}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.gl .card h4{margin:0 0 4px;color:var(--blue);font-size:17px}
+.gl .card p{font-size:15px;margin:0 0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+footer{color:var(--mute);font-size:14px}
+@media print{nav,.btn,#pop,.x{display:none!important}header.band{background:none;color:#000}.fig{min-height:340px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>SDS-электрофорез белков в ПААГ</h1>
+<p class="lead">Введите массу и концентрацию белка: страница посчитает объёмы для пробы, подскажет процент геля и рецептуру. Подчёркнутые слова кликабельны.</p>
+</div></header>
+<nav class="scroll" aria-label="Разделы">
+<a href="#calc">Калькулятор</a><a href="#gel">Рецептура геля</a><a href="#protocol">Протокол</a><a href="#stocks">Стоковые растворы</a><a href="#glossary">Справочник реагентов</a>
+</nav>
+
+<section class="band" id="calc"><div class="wrap">
+<h2>Калькулятор проб</h2>
+<div class="grid">
+<div>
+<div id="rows"></div>
+<button class="btn ghost" id="add" type="button">+ Добавить белок</button>
+<div class="opts">
+<div><label for="wells">Лунок в гребёнке</label><select id="wells"><option>10</option><option selected>15</option><option>12</option><option>8</option></select></div>
+<div><label for="mk">Дорожек с маркером</label><select id="mk"><option>0</option><option selected>1</option><option>2</option></select></div>
+<div><label for="ngels">Сколько гелей заливаете</label><select id="ngels"><option selected>1</option><option>2</option><option>3</option><option>4</option></select></div>
+</div>
+<div class="res" id="res"></div>
+</div>
+<div>
+<div class="card">
+<div class="reco"><div class="big" id="recoBig">12%</div><div><b>Рекомендуемый разделяющий гель</b><div class="small" id="recoWhy"></div></div></div>
+<div class="fig" id="fig"><svg id="gelsvg" role="img" aria-label="Схема геля с ожидаемым положением полос"></svg></div>
+<p class="small" style="margin-top:8px">Схема приблизительная: положение полос оценено по логарифму массы в диапазоне разделения выбранного геля (Таблица I). Маркер условный — у вашего набора полосы могут отличаться.</p>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="gel" style="background:var(--card)"><div class="wrap">
+<h2>Рецептура геля</h2>
+<p>Выберите процент — объёмы пересчитаются на число гелей из калькулятора. На одно стекло уходит ~3 мл разделяющего и ~1,5 мл концентрирующего геля; рецепты рассчитаны с запасом (5 мл и 2 мл на гель).</p>
+<div class="seg" id="pct" role="group" aria-label="Процент геля"></div>
+<div class="grid" style="margin-top:16px">
+<div><h3 id="sepT">Разделяющий гель</h3><div class="scroll"><table id="sepTab"></table></div></div>
+<div><h3 id="stkT">Концентрирующий гель</h3><div class="scroll"><table id="stkTab"></table></div></div>
+</div>
+<h3>Градиентный гель 5–20% (по 2,5 мл каждого раствора на гель)</h3>
+<div class="scroll"><table id="grTab"></table></div>
+<p class="small" style="margin-top:8px"><button class="t" data-k="psa">ПСА</button> и <button class="t" data-k="temed">TEMED</button> добавляйте последними, прямо перед заливкой: с этого момента гель начинает полимеризоваться.</p>
+</div></section>
+
+<section class="band" id="protocol"><div class="wrap">
+<h2>Протокол</h2>
+
+<h3>1. Заливка геля</h3>
+<p>Соберите форму для полимеризации вертикальной пластины геля:</p>
+<ul>
+<li>соедините два стекла и вставьте в зажим — вертикально, на ровной поверхности, чтобы низ стёкол был на одном уровне;</li>
+<li>установите в специальный держатель на прокладку.</li>
+</ul>
+<p>Приготовьте <button class="t" data-k="sep">разделяющий гель</button> (рецептура выше). Залейте его между стёкол (~3 мл). Уровень геля должен быть на 1 см ниже длины зубчиков <button class="t" data-k="comb">гребёнки</button>.</p>
+<p>Сверху налейте пару капель <button class="t" data-k="butanol">бутанола</button> (слой ~3 мм), чтобы край геля был ровный и без пузырей.</p>
+<p>Гель полимеризовался, если:</p>
+<ul><li>застыл остаток геля в пробирке;</li><li>между бутанолом и гелем появился чёткий раздел фаз.</li></ul>
+<p>После застывания промойте гель от бутанола дистиллированной водой. Остатки воды между стёклами аккуратно уберите фильтровальной бумагой, не повредив гель.</p>
+<p>Приготовьте <button class="t" data-k="stack">концентрирующий гель</button> и залейте поверх разделяющего (~1,5 мл), «с горкой». Вставьте гребёнку. Пока гель застывает — готовьте пробы.</p>
+<div class="note"><b>Вместо двух гелей — <button class="t" data-k="gradient">градиентный гель</button>.</b> Приготовьте 5% и 20% растворы (по 2,5 мл). 20% залейте в отсек, ближний к вентилю, 5% — в дальний; перемычка между отсеками при заполнении закрыта. Затем откройте её и убедитесь, что в перемычке гель, а не пузырёк воздуха. Откройте вентиль и через трубочку залейте гель между стёклами: внизу будет наибольшая процентность, вверху — наименьшая. Вставьте гребёнку. Сразу после заливки быстро промойте приспособление, иначе гель полимеризуется прямо в трубке.</div>
+
+<h3>2. Подготовка проб</h3>
+<p>На одну лунку (объём 16 мкл):</p>
+<ul>
+<li>8 мкл <button class="t" data-k="lb">1x SDS gel-loading buffer</button>;</li>
+<li>500 нг белка (например, при концентрации 0,5 мг/мл — 1 мкл); точный объём для ваших белков — в калькуляторе;</li>
+<li><button class="t" data-k="water">H₂O (MilliQ)</button> до 16 мкл.</li>
+</ul>
+<p><button class="t" data-k="boil">Прокипятите</button> пробы при 100 °C 3 минуты. Осадите пену на центрифуге (слегка открутите).</p>
+<p>Лунки без белка тоже заполните, чтобы фронт был ровным: 8 мкл 1x SDS gel-loading buffer + 8 мкл H₂O на каждую свободную лунку.</p>
+<p><button class="t" data-k="marker">Маркер</button>: 2–3 мкл непосредственно в лунку.</p>
+
+<h3>3. Сборка форезного аппарата (прибор Стадиера)</h3>
+<ol class="steps">
+<li>Проверьте, что гель застыл, и достаньте гребёнку. Промойте гель под проточной дистиллированной водой, как после бутанола.</li>
+<li>Соберите аппарат. Если гель один — вместо второго поставьте заглушку. Стёкла с гелем ставьте лунками к внутренней части аппарата (часть прибора со стёклами пока не ставьте в аппарат).</li>
+<li>Приготовьте 700 мл 1x <button class="t" data-k="tg">Tris-glycine buffer</button>: 140 мл 5x буфера + 560 мл H₂O (MilliQ).</li>
+<li>Заполните буфером часть аппарата со стёклами, чтобы он покрыл лунки и был на 2–3 мм выше, но не переливался. Проверьте, что не протекает, и вставьте эту часть в аппарат.</li>
+<li>Залейте оставшийся буфер в наружную часть аппарата (до отметки «2 геля»).</li>
+<li>Пипеткой с длинным носиком промойте каждую лунку, чтобы в неё зашёл буфер.</li>
+<li>Внесите пробы, маркер и в оставшиеся лунки — SDS-буфер с водой (п. 2). <b>Запишите, в какой лунке какая проба!</b> Раскладка лунок — в калькуляторе.</li>
+<li>Закройте крышку, следя, чтобы «+» совпадал с «+», а «−» с «−».</li>
+<li>Установите ток ~20–30 мА на один гель (другой вариант: ~10 В/см в концентрирующем геле, 180 В в разделяющем).</li>
+<li>Ведите форез, пока фронт не достигнет низа: <button class="t" data-k="bpb">бромфеноловый синий</button> идёт вместе с фронтом, ниже него белков нет.</li>
+<li>Аккуратно достаньте стёкла и отделите их лопаточкой (гель останется на одном из стёкол). Пометьте ориентацию геля — например, отрежьте нижний левый угол. Срежьте верхнюю часть геля с лунками, оставив немного, чтобы лунки были видны.</li>
+</ol>
+
+<h3>Таблица I. Диапазон эффективного разделения белков в ДДС-Na-ПААГ</h3>
+<div class="scroll" style="max-width:560px"><table>
+<thead><tr><th>Разделяющий гель, %T</th><th class="n">Диапазон масс, кДа</th></tr></thead>
+<tbody>
+<tr><td>7,5%</td><td class="n">45–200</td></tr><tr><td>10%</td><td class="n">25–200</td></tr><tr><td>12%</td><td class="n">14,4–120</td></tr><tr><td>15%</td><td class="n">6,5–100</td></tr>
+<tr><td>Градиент 4–15%</td><td class="n">20–200</td></tr><tr><td>Градиент 4–20%</td><td class="n">6,5–200</td></tr><tr><td>Градиент 10–20%</td><td class="n">6,5–120</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="stocks" style="background:var(--card)"><div class="wrap">
+<h2>Стоковые растворы (примерно на 20 стёкол)</h2>
+<div class="gl">
+<div class="card" style="background:var(--bg)"><h4>10% SDS (200 мл)</h4><p>20 г <button class="t" data-k="sds">SDS</button>, H₂O (MilliQ) до 200 мл.</p><p class="small">Хранение при комнатной температуре.</p></div>
+<div class="card" style="background:var(--bg)"><h4>30% acrylamide mix, AAmix (50 мл)</h4><p>14,5 г <button class="t" data-k="aa">акриламида</button>, 0,5 г <button class="t" data-k="bis">бис-акриламида</button>, H₂O (MilliQ) до 50 мл.</p><p class="small">На 20 стёкол: 12% гель, 5 мл разделяющего и 2 мл концентрирующего. Хранение при +4 °C, в темноте.</p></div>
+<div class="card" style="background:var(--bg)"><h4>10% персульфат аммония, ПСА (1,5 мл)</h4><p>0,15 г <button class="t" data-k="psa">персульфата аммония</button>, H₂O (MilliQ) до 1,5 мл.</p><p class="small">Хранение при +4 °C.</p></div>
+<div class="card" style="background:var(--bg)"><h4>1,0 M Tris pH 6,8 (6 мл)</h4><p>0,7268 г <button class="t" data-k="tris68">Tris base</button> (ММ 121,14 г/моль), 4 мл H₂O. Подвести pH <button class="t" data-k="hcl">HCl</button> по pH-метру, довести H₂O до 6 мл.</p><p class="small">Хранение при +4 °C.</p></div>
+<div class="card" style="background:var(--bg)"><h4>1,5 M Tris pH 8,8 (30 мл)</h4><p>5,4513 г <button class="t" data-k="tris88">Tris base</button> (ММ 121,14 г/моль), 25 мл H₂O. Подвести pH HCl по pH-метру, довести H₂O до 30 мл.</p><p class="small">Хранение при +4 °C.</p></div>
+</div>
+<h3>1x SDS gel-loading buffer (2 мл)</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Компонент</th><th>Исходная концентрация</th><th class="n">Добавить</th><th class="n">Итоговая</th></tr></thead>
+<tbody>
+<tr><td><button class="t" data-k="tris68">Tris·Cl (pH 6,8)</button></td><td>1,0 M</td><td class="n">0,1 мл</td><td class="n">50 мМ</td></tr>
+<tr><td><button class="t" data-k="dtt">DTT (дитиотреитол)</button></td><td>1,0 M</td><td class="n">0,2 мл</td><td class="n">100 мМ</td></tr>
+<tr><td><button class="t" data-k="sds">SDS</button></td><td>10%</td><td class="n">0,4 мл</td><td class="n">2%</td></tr>
+<tr><td><button class="t" data-k="bpb">Бромфеноловый синий</button></td><td>99,9% (порошок)</td><td class="n">0,002 г</td><td class="n">0,1%</td></tr>
+<tr><td><button class="t" data-k="gly">Глицерин</button></td><td>87%</td><td class="n">0,23 мл</td><td class="n">10%</td></tr>
+<tr><td><button class="t" data-k="water">H₂O (MilliQ)</button></td><td>—</td><td class="n">до 2 мл</td><td class="n"></td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:6px">Хранение при +4 °C.</p>
+<h3>5x Tris-glycine buffer (на 7 форезов)</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Компонент</th><th>Исходная концентрация</th><th class="n">Добавить</th><th class="n">Итоговая (5x)</th></tr></thead>
+<tbody>
+<tr><td><button class="t" data-k="tris">Tris base</button></td><td>99,9% (порошок)</td><td class="n">15,1 г</td><td class="n">125 мМ*</td></tr>
+<tr><td><button class="t" data-k="glycine">Глицин</button></td><td>99,9% (порошок)</td><td class="n">94 г</td><td class="n">1,25 М*</td></tr>
+<tr><td>H₂O (MilliQ)</td><td>—</td><td class="n">900 мл</td><td class="n"></td></tr>
+<tr><td><button class="t" data-k="sds">SDS</button></td><td>10%</td><td class="n">50 мл</td><td class="n">0,5%</td></tr>
+<tr><td>H₂O (MilliQ)</td><td>—</td><td class="n">до 1000 мл</td><td class="n"></td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:6px">pH 8,3 доводить не надо! Хранение при комнатной температуре. *В исходной методичке в графе «итоговая» указаны 25 мМ Tris и 250 мМ глицина — это концентрации в рабочем 1x буфере; в 5x стоке они в 5 раз выше (15,1 г Tris на 1 л ≈ 125 мМ).</p>
+</div></section>
+
+<section class="band" id="glossary"><div class="wrap">
+<h2>Справочник реагентов</h2>
+<p>Зачем нужен каждый компонент и что он делает. Те же карточки открываются по клику на подчёркнутые слова в тексте.</p>
+<div class="gl" id="glList"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Протокол переписан с методички лаборатории. Расчёты калькулятора — ориентир; сверяйтесь с правилами вашей лаборатории. Акриламид в неполимеризованном виде нейротоксичен — работайте в перчатках.</div></footer>
+
+<div id="pop" role="dialog" aria-modal="false" aria-labelledby="popH"><button class="cl" type="button" aria-label="Закрыть">×</button><h5 id="popH"></h5><div class="role" id="popR"></div><div id="popB"></div></div>
+
+<script>
+{
+const G={
+sds:["SDS (додецилсульфат натрия)","Детергент, главный герой метода",["Разворачивает белки и покрывает их отрицательным зарядом: примерно 1,4 г SDS на 1 г белка. Собственный заряд белка становится неважен, и в геле белки движутся только в зависимости от размера (массы).","Есть в геле, в буфере для проб и в электродном буфере — чтобы белки оставались денатурированными и заряженными всё время фореза."]],
+aa:["Акриламид","Мономер, из которого строится гель",["При полимеризации образует длинные цепи полиакриламида. Чем больше акриламида (%T), тем мельче поры и тем лучше разделяются маленькие белки.","Неполимеризованный акриламид — нейротоксин: работайте в перчатках, не взвешивайте порошок на открытом столе."]],
+bis:["Бис-акриламид (N,N′-метиленбисакриламид)","Сшивающий агент",["Соединяет цепи полиакриламида поперечными мостиками, превращая их в сетку. Без него получилась бы вязкая жидкость, а не гель.","В этом AAmix соотношение акриламид : бис = 29 : 1 (14,5 г : 0,5 г) — стандарт для белковых гелей."]],
+aamix:["30% AAmix","Готовая смесь мономеров",["30% раствор акриламида с бис-акриламидом (29:1). Из него разведением получают гели нужного процента: 2 мл AAmix в 5 мл = 12%."]],
+psa:["Персульфат аммония (ПСА, APS)","Инициатор полимеризации",["Распадается с образованием сульфат-радикалов, которые запускают цепную реакцию сшивки акриламида.","Раствор теряет активность со временем: если гель застывает долго — первым делом приготовьте свежий 10% ПСА."]],
+temed:["TEMED (тетраметилэтилендиамин)","Катализатор полимеризации",["Ускоряет образование радикалов из персульфата. Вместе с ПСА определяет, как быстро застынет гель: больше TEMED — быстрее.","Добавляйте последним, прямо перед заливкой. Летуч и с резким запахом — работайте под тягой."]],
+tris:["Tris (трис-гидроксиметиламинометан)","Буферное вещество",["Поддерживает нужный pH в геле и электродном буфере. В системе Лэммли используются разные pH в концентрирующем (6,8) и разделяющем (8,8) геле — на этом основан эффект концентрирования."]],
+tris68:["Tris-HCl pH 6,8","Буфер концентрирующего геля и проб",["При pH 6,8 глицин из электродного буфера почти не заряжен и движется медленно, а ионы Cl⁻ — быстро. Белки оказываются зажаты между ними и собираются в тонкую полоску на границе гелей.","Тот же pH в буфере для проб — чтобы проба вела себя как концентрирующий гель."]],
+tris88:["Tris-HCl pH 8,8","Буфер разделяющего геля",["При pH 8,8 глицин заряжается и обгоняет белки. «Стопка» распадается, и белки начинают разделяться по размеру в сетке геля."]],
+hcl:["HCl (соляная кислота)","Титрант для Tris",["Доводит раствор Tris до нужного pH и вносит ионы Cl⁻ — быстрые «ведущие» ионы, необходимые для концентрирования проб. Поэтому подводить pH нужно именно HCl, а не другой кислотой."]],
+glycine:["Глицин","«Замыкающий» ион электродного буфера",["В электродном буфере при pH ~8,3 глицин частично заряжен. В концентрирующем геле (pH 6,8) он почти нейтрален и движется медленно, позади белков; в разделяющем (pH 8,8) заряжается и уходит вперёд."]],
+tg:["Tris-glycine buffer","Электродный (рабочий) буфер",["Проводит ток и задаёт ионную систему Лэммли: Tris держит pH, глицин — замыкающий ион, SDS сохраняет белки денатурированными. Рабочий 1x по этому рецепту: 25 мМ Tris, 250 мМ глицина, 0,1% SDS.","pH доводить не нужно — он получается сам около 8,3."]],
+dtt:["DTT (дитиотреитол)","Восстановитель",["Разрывает дисульфидные мостики (S–S) внутри белка и между субъединицами. Без него белки с дисульфидами не развернутся полностью и пойдут не по своей массе.","Нестабилен в растворе — храните буфер для проб в холоде, лучше аликвотами."]],
+bpb:["Бромфеноловый синий","Краситель-лидер",["Маленькая заряженная молекула, бегущая впереди всех белков. По ней видно, как идёт форез и когда его остановить: ниже синей полосы белков нет."]],
+gly:["Глицерин","Утяжелитель пробы",["Повышает плотность пробы, чтобы она опустилась на дно лунки и не «уплыла» в буфер."]],
+water:["H₂O (MilliQ)","Сверхчистая вода",["Деионизованная вода без ионов и примесей. Посторонние ионы меняют проводимость и pH, а металлы и примеси могут мешать полимеризации."]],
+butanol:["Бутанол (насыщенный водой)","Слой поверх разделяющего геля",["Кислород воздуха тормозит радикальную полимеризацию — бутанол перекрывает к нему доступ. Заодно выравнивает поверхность, и граница с концентрирующим гелем получается ровной.","После застывания тщательно смойте водой: остатки бутанола мешают сцеплению гелей."]],
+sep:["Разделяющий гель","Нижний гель, где белки делятся по массе",["Более плотный гель (6–15%) с pH 8,8. Процент выбирают под массу белка: чем меньше белок, тем выше процент (см. Таблицу I и калькулятор)."]],
+stack:["Концентрирующий гель","Верхний гель, собирает пробу в тонкую полосу",["Рыхлый ~5% гель с pH 6,8. В нём белки не разделяются, а сжимаются в узкую зону, чтобы в разделяющий гель войти одновременно — так полосы получаются чёткими."]],
+gradient:["Градиентный гель","Гель с плавно растущим процентом",["Сверху мелкий процент, снизу высокий. Разделяет широкий диапазон масс за один прогон (5–20% ≈ 6,5–200 кДа), полосы получаются острее. Удобен, если белки сильно отличаются по массе или масса неизвестна."]],
+comb:["Гребёнка","Формирует лунки",["Вставляется в незастывший концентрирующий гель. Вынимать аккуратно после полной полимеризации, затем промыть лунки водой или буфером."]],
+lb:["1x SDS gel-loading buffer","Буфер для нанесения проб",["Смесь Tris pH 6,8, SDS, DTT, глицерина и бромфенолового синего. Денатурирует и восстанавливает белок, утяжеляет пробу и окрашивает её, чтобы было видно, куда вносите."]],
+boil:["Кипячение проб","Завершает денатурацию",["Нагрев до 100 °C 3 минуты вместе с SDS и DTT полностью разворачивает белки и инактивирует протеазы. Мембранные белки иногда агрегируют при кипячении — для них греют при 37–70 °C."]],
+marker:["Маркер молекулярных масс","Линейка для определения массы",["Смесь белков известной массы. По ней определяют массу ваших белков и проверяют, что форез прошёл нормально. Окрашенные (prestained) маркеры видны прямо во время фореза."]]
+};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SEP={6:[2.6,1.0,1.3,.05,.05,.004],8:[2.3,1.3,1.3,.05,.05,.003],10:[1.9,1.7,1.3,.05,.05,.002],12:[1.6,2.0,1.3,.05,.05,.002],15:[1.1,2.5,1.3,.05,.05,.002]};
+const RANGE={6:[60,300],8:[30,200],10:[25,200],12:[14.4,120],15:[6.5,100],g:[6.5,200]};
+const COMP=[["H₂O","water"],["30% AAmix","aamix"],["1,5 M Tris pH 8,8","tris88"],["10% SDS","sds"],["10% ПСА","psa"],["TEMED","temed"]];
+const STK=[["H₂O","water",1.4],["30% AAmix","aamix",.33],["1,0 M Tris pH 6,8","tris68",.25],["10% SDS","sds",.02],["10% ПСА","psa",.02],["TEMED","temed",.002]];
+const GR={5:[1.375,.425,.65,.025,.025,.002],20:[.1,1.7,.65,.025,.025,.001]};
+const MARK=[250,130,100,70,55,35,25,15,10];
+const f=(x,d)=>{if(!isFinite(x))return"—";const r=Number(x.toFixed(d));return r.toLocaleString("ru-RU",{maximumFractionDigits:d})};
+const fv=v=>v<0.1?f(v*1000,0)+" мкл":f(v,v<1?3:2)+" мл";
+let rows=[{n:"Мой белок",mw:50,c:0.5,u:"mg",ng:500}],pct=null,auto=true;
+try{const s=JSON.parse(localStorage.getItem("sdsRows"));if(Array.isArray(s)&&s.length)rows=s}catch(e){}
+function save(){try{localStorage.setItem("sdsRows",JSON.stringify(rows))}catch(e){}}
+function renderRows(){
+$("#rows").innerHTML=rows.map((r,i)=>`<div class="row" data-i="${i}">
+<div class="nm"><label for="n${i}">Белок</label><input id="n${i}" data-f="n" value="${esc(r.n)}"></div>
+<div><label for="m${i}">Масса, кДа</label><input id="m${i}" data-f="mw" type="number" min="0" step="any" inputmode="decimal" value="${esc(r.mw)}"></div>
+<div><label for="c${i}">Концентрация</label><input id="c${i}" data-f="c" type="number" min="0" step="any" inputmode="decimal" value="${esc(r.c)}"></div>
+<div><label for="u${i}">Единицы</label><select id="u${i}" data-f="u"><option value="mg"${r.u=="mg"?" selected":""}>мг/мл</option><option value="ug"${r.u=="ug"?" selected":""}>мкг/мл</option><option value="uM"${r.u=="uM"?" selected":""}>мкМ</option></select></div>
+<div><label for="g${i}">Нанести, нг</label><input id="g${i}" data-f="ng" type="number" min="0" step="any" inputmode="decimal" value="${esc(r.ng)}"></div>
+<button class="x" type="button" aria-label="Удалить" ${rows.length<2?"hidden":""}>×</button></div>`).join("");
+}
+function reco(mws){
+mws=mws.filter(x=>x>0);if(!mws.length)return{p:12,why:"Введите массу белка"};
+const lo=Math.min(...mws),hi=Math.max(...mws),mid=Math.sqrt(lo*hi);
+let p=mid<30?15:mid<60?12:mid<120?10:mid<200?8:6;
+const fits=q=>RANGE[q][0]<=lo&&hi<=RANGE[q][1];
+if(!fits(p)){const alt=[15,12,10,8,6].find(fits);if(alt)p=alt;else return{p:"g",why:`Белки от ${f(lo,1)} до ${f(hi,1)} кДа не помещаются в один гель — лучше градиент 5–20%.`}}
+const ok=[15,12,10,8,6].filter(q=>q!=p&&fits(q)).map(q=>q+"%");
+return{p,why:`${mws.length>1?"Массы "+f(lo,1)+"–"+f(hi,1):"Масса "+f(lo,1)} кДа; гель ${p}% разделяет ${RANGE[p][0].toLocaleString("ru-RU")}–${RANGE[p][1]} кДа.${ok.length?" Подойдёт и "+ok.join(", ")+".":""}`};
+}
+function calc(){
+const W=+$("#wells").value,M=+$("#mk").value,N=+$("#ngels").value;
+let html="",lanes=[];
+rows.forEach(r=>{
+const mw=+r.mw,c=+r.c,ng=+r.ng;
+const ngul=r.u=="mg"?c*1000:r.u=="ug"?c:c*mw;
+const V=ng/ngul;let w="",dil="",vol=V,water=8-V;
+if(!(ngul>0)||!(ng>0)){html+=`<div class="rcard"><h4>${esc(r.n)}</h4><div class="warn">Введите концентрацию и количество белка.</div></div>`;return}
+if(V>8){w=`Не помещается: в лунку можно внести не больше 8 мкл белка, это ${f(8*ngul,0)} нг. Внесите 8 мкл без воды или сконцентрируйте белок.`;vol=8;water=0}
+else if(V<0.5){const F=[2,5,10,20,50,100,200,500,1000].find(k=>V*k>=1)||1000;dil=`Объём меньше 0,5 мкл — пипеткой неточно. Разведите белок водой 1:${F} (например, 1 мкл + ${F-1} мкл H₂O) и внесите ${f(V*F,1)} мкл разведения.`;vol=V*F;water=8-vol}
+html+=`<div class="rcard"><h4>${esc(r.n)}</h4>
+<div class="mix"><div><b>${f(vol,1)} мкл</b><span>${dil?"разведённого ":""}белка</span></div><div><b>8 мкл</b><span>1x SDS loading buffer</span></div><div><b>${f(water,1)} мкл</b><span>H₂O MilliQ</span></div></div>
+<div class="small">Итого 16 мкл · ${f(V>8?8*ngul:ng,0)} нг${mw>0?" ≈ "+f((V>8?8*ngul:ng)/mw,2)+" пмоль":""} · концентрация ${f(ngul,ngul<10?2:1)} нг/мкл${mw>0?" ≈ "+f(ngul/mw,2)+" мкМ":""}</div>
+${dil?`<div class="warn">${dil}</div>`:""}${w?`<div class="warn">${w}</div>`:""}
+${ng<100?'<div class="warn">Меньше 100 нг на полосу может быть плохо видно при окраске Кумасси; для серебра достаточно.</div>':""}</div>`;
+lanes.push({n:r.n,mw});
+});
+const free=W-M-rows.length;
+if(free<0)html+=`<div class="warn">Проб и маркеров больше, чем лунок (${W}). Возьмите гребёнку побольше или второй гель.</div>`;
+const fill=Math.max(free,0),lbTot=(rows.length+fill)*8*1.1;
+html+=`<div class="rcard" style="border-color:var(--acc)"><h4>Всего на гель</h4>
+<p style="margin:0 0 6px">Свободных лунок: <b>${fill}</b> — в каждую 8 мкл loading buffer + 8 мкл H₂O. Маркер: 2–3 мкл прямо в лунку.</p>
+<p style="margin:0 0 6px">1x SDS loading buffer на все лунки: <b>${f(lbTot,0)} мкл</b> (с запасом 10%).</p>
+<p style="margin:0">Электродный буфер: 700 мл 1x = 140 мл 5x + 560 мл H₂O.</p></div>`;
+let lay=[];for(let i=0;i<M;i++)lay.push("Маркер");lanes.forEach(l=>lay.push(l.n));while(lay.length<W)lay.push("пусто");lay=lay.slice(0,W);
+html+=`<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Раскладка лунок</summary><ol>${lay.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`;
+$("#res").innerHTML=html;
+const R=reco(rows.map(r=>+r.mw));
+if(auto)pct=R.p;
+$("#recoBig").textContent=R.p=="g"?"5–20%":R.p+"%";$("#recoWhy").textContent=R.why;
+drawGel(lay,lanes);renderGel(N);save();
+}
+function rf(mw,p){const[lo,hi]=RANGE[p];const x=(Math.log(hi)-Math.log(mw))/(Math.log(hi)-Math.log(lo));return 0.06+0.86*Math.max(-0.05,Math.min(1.08,x))}
+let gelState=null;
+function drawGel(lay,lanes){gelState={lay,lanes};paint()}
+function paint(){
+const s=$("#gelsvg");if(!gelState)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+const {lay}=gelState,p=pct||12,n=lay.length,padL=W<420?34:46,padR=10,top=34,bot=26;
+const gw=W-padL-padR,gh=H-top-bot,lw=gw/n;
+let o=`<rect x="${padL}" y="${top}" width="${gw}" height="${gh}" rx="6" fill="var(--gel)"/>`;
+o+=`<text x="${padL}" y="20" font-size="13" fill="var(--mute)">Гель ${p=="g"?"5–20%":p+"%"}${W<420?"":" · ожидаемые полосы"}</text>`;
+const nm=lay.map((x,i)=>{
+const cx=padL+lw*i+lw/2;let b=`<rect x="${padL+lw*i+lw*.15}" y="${top+4}" width="${lw*.7}" height="8" rx="2" fill="var(--bg)" opacity=".8"/>`;
+if(x=="Маркер"){MARK.forEach(m=>{const y=top+gh*rf(m,p);if(y>top+14&&y<top+gh-6){b+=`<rect x="${padL+lw*i+lw*.15}" y="${y-2}" width="${lw*.7}" height="4" rx="1.5" fill="${m==70||m==25?"var(--acc)":"#3b56c4"}" opacity=".85"/>`;
+if(i==0)b+=`<text x="${padL-6}" y="${y+4}" font-size="11" text-anchor="end" fill="var(--mute)">${m}</text>`}})}
+else if(x!="пусто"){const L=gelState.lanes.find(l=>l.n==x)||{};const mw=+L.mw;if(mw>0){const r=rf(mw,p),y=top+gh*r;
+b+=`<rect x="${padL+lw*i+lw*.12}" y="${y-3.5}" width="${lw*.76}" height="7" rx="2.5" fill="var(--blueBand)"/>`;}}
+return b}).join("");
+o+=nm;
+o+=`<rect x="${padL}" y="${top+gh-8}" width="${gw}" height="4" fill="#5b4fd0" opacity=".55"/>`;
+o+=`<text x="${padL+gw}" y="${H-8}" font-size="11" text-anchor="end" fill="var(--mute)">фронт (бромфеноловый синий)</text>`;
+if(!lay.includes("Маркер")&&W>=420)o+=`<text x="${padL-6}" y="${top+12}" font-size="11" text-anchor="end" fill="var(--mute)">кДа</text>`;
+o+=lay.map((x,i)=>n<=12&&W>=360?`<text x="${padL+lw*i+lw/2}" y="${top-4}" font-size="10" text-anchor="middle" fill="var(--mute)">${i+1}</text>`:"").join("");
+s.innerHTML=o;
+}
+const ro=new ResizeObserver(paint);ro.observe($("#gelsvg"));
+function cell(lbl,k){return k?`<button class="t" data-k="${k}">${lbl}</button>`:lbl}
+function renderGel(N){
+const p=pct||12;
+$("#pct").innerHTML=[6,8,10,12,15,"g"].map(q=>`<button type="button" data-p="${q}" aria-pressed="${q==p}">${q=="g"?"градиент 5–20%":q+"%"}</button>`).join("");
+const sp=p=="g"?12:p;
+$("#sepT").textContent=`Разделяющий гель ${p=="g"?"(для градиента — см. ниже)":p+"%"}: ${N} × 5 мл`;
+$("#sepTab").innerHTML=`<thead><tr><th>Компонент</th><th class="n">На 1 гель</th><th class="n">На ${N}</th></tr></thead><tbody>${COMP.map((c,i)=>`<tr><td>${cell(c[0],c[1])}</td><td class="n">${fv(SEP[sp][i])}</td><td class="n">${fv(SEP[sp][i]*N)}</td></tr>`).join("")}</tbody>`;
+$("#sepTab").style.opacity=p=="g"?.45:1;
+$("#stkT").textContent=`Концентрирующий гель ~5%: ${N} × 2 мл`;
+$("#stkTab").innerHTML=`<thead><tr><th>Компонент</th><th class="n">На 1 гель</th><th class="n">На ${N}</th></tr></thead><tbody>${STK.map(c=>`<tr><td>${cell(c[0],c[1])}</td><td class="n">${fv(c[2])}</td><td class="n">${fv(c[2]*N)}</td></tr>`).join("")}</tbody>`;
+$("#grTab").innerHTML=`<thead><tr><th>Компонент</th><th class="n">5% × ${N}</th><th class="n">20% × ${N}</th></tr></thead><tbody>${COMP.map((c,i)=>`<tr><td>${cell(c[0],c[1])}</td><td class="n">${fv(GR[5][i]*N)}</td><td class="n">${fv(GR[20][i]*N)}</td></tr>`).join("")}</tbody>`;
+}
+$("#rows").addEventListener("input",e=>{const t=e.target,row=t.closest(".row");if(!row||!t.dataset.f)return;rows[+row.dataset.i][t.dataset.f]=t.value;auto=true;calc()});
+$("#rows").addEventListener("click",e=>{if(e.target.classList.contains("x")){rows.splice(+e.target.closest(".row").dataset.i,1);renderRows();calc()}});
+$("#add").addEventListener("click",()=>{rows.push({n:"Белок "+(rows.length+1),mw:"",c:"",u:"mg",ng:500});renderRows();calc();$(`#m${rows.length-1}`).focus()});
+["#wells","#mk","#ngels"].forEach(s=>$(s).addEventListener("change",calc));
+$("#pct").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.p;pct=v=="g"?"g":+v;auto=false;renderGel(+$("#ngels").value);paint()});
+const pop=$("#pop");let last=null;
+function openPop(k,el){const g=G[k];if(!g)return;last=el;$("#popH").textContent=g[0];$("#popR").textContent=g[1];$("#popB").innerHTML=g[2].map(t=>`<p>${esc(t)}</p>`).join("");
+pop.style.display="block";const r=el.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+let x=Math.min(Math.max(8,r.left),innerWidth-pw-8),y=r.bottom+8;if(y+ph>innerHeight-8)y=Math.max(8,r.top-ph-8);
+pop.style.left=x+"px";pop.style.top=y+"px";pop.querySelector(".cl").focus({preventScroll:true})}
+function closePop(){pop.style.display="none";if(last)last.focus({preventScroll:true});last=null}
+document.addEventListener("click",e=>{const t=e.target.closest(".t");if(t){e.preventDefault();openPop(t.dataset.k,t);return}if(!e.target.closest("#pop"))pop.style.display="none"});
+pop.querySelector(".cl").addEventListener("click",closePop);
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&pop.style.display=="block")closePop()});
+addEventListener("scroll",()=>{if(innerWidth>600)pop.style.display="none"},{passive:true});
+$("#glList").innerHTML=Object.values(G).map(g=>`<div class="card"><h4>${esc(g[0])}</h4><p class="small">${esc(g[1])}</p>${g[2].map(t=>`<p>${esc(t)}</p>`).join("")}</div>`).join("");
+renderRows();calc();
+}
+</script>
+</body>
+</html>
